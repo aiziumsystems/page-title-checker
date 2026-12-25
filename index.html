@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEO Page Title Checker: Compare Titles Across Your Pages</title>
+<meta name="description" content="Paste your page titles and descriptions to spot vague, duplicate, repetitive or very long ones. Runs in your browser. Nothing is uploaded.">
+<link rel="canonical" href="https://aiziumsystems.github.io/page-title-checker/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f2;color:#1c1e17;font:17px/1.6 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:32px 18px 64px}h1{font-size:clamp(28px,5vw,40px);line-height:1.15}h2{margin-top:36px}label{font-weight:600;display:block;margin-top:14px}input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #888;border-radius:8px;background:#fff}textarea{min-height:170px}button{margin-top:14px;font:inherit;font-weight:700;padding:11px 20px;border:0;border-radius:8px;background:#1c1e17;color:#d7ff3c;cursor:pointer}.r{background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px;margin-top:12px;overflow-wrap:anywhere}.r ul{margin:6px 0 0;padding-left:20px}.ok{color:#2b6b1f}.w{color:#8a3d00}.s{font-size:15px;color:#555}code{background:#eceade;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<h1>SEO page title checker for a whole site</h1>
+<p>Most title tools look at one page. Many title problems only show up when you put pages side by side: five pages called "Services", or a home page and an About page competing with the same words. This one compares them together.</p>
+<p class="s">It runs in your browser. Nothing you paste is sent anywhere.</p>
+<label for="b">Business name (optional)</label><input id="b" value="Example Cooling">
+<label for="t">One page per line: title | description</label>
+<textarea id="t">Home | Welcome to our website.
+About Us | Welcome to our website.
+AC Repair in Lahore, AC Repair Service, Best AC Repair Lahore | Call us for AC repair.
+About Example Cooling: AC Repair Team in Lahore | Example Cooling repairs home and office ACs in Lahore. Meet the technicians and see the areas we visit.</textarea>
+<button id="go">Check titles</button>
+<div id="out" aria-live="polite"></div>
+<h2>What each warning means</h2>
+<ul>
+<li><b>Vague title.</b> "Home" or "About Us" says nothing about who you are. Name the business, the subject, or both.</li>
+<li><b>Duplicate.</b> Two pages with one title give a searcher no way to choose. First ask whether you need both pages.</li>
+<li><b>Repeated word.</b> The same word three or more times reads like a keyword list.</li>
+<li><b>May be cut off.</b> Google sets no maximum title length, but it shortens titles to fit the screen. The tool measures the text at 20px Arial and warns above 580px. That is a working estimate, not a Google rule.</li>
+<li><b>Description.</b> Google often builds the snippet from the page itself. A missing or copied description is still a lost chance to suggest a better one.</li>
+</ul>
+<h2>What the tool cannot tell you</h2>
+<p>A clean result does not mean the title is right. Check two things by hand. Does the page deliver what the title promises? Would a customer use those words? Google can also show a different title from the one you wrote, so look at the live result a few weeks after a change.</p>
+<h2>A quick order of work</h2>
+<ol>
+<li>Export or copy the titles of your ten most important pages.</li>
+<li>Fix the vague ones, then the duplicates.</li>
+<li>Rewrite long titles so the subject comes first and the brand last.</li>
+<li>Note the date and the old title, so you can compare clicks in Search Console later.</li>
+</ol>
+<p>For weak and improved examples of titles, headings and descriptions, see this <a href="https://aiziumsystems.com/blog/on-page-seo-guide/">guide to on-page SEO titles and meta descriptions</a>.</p>
+<p class="s">Made by AIZIUM Systems with AI assistance. Example Cooling is an invented business. The code is free to copy.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i),norm=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
+const vague=['home','homepage','home page','about','about us','contact','contact us','services','our services','products','blog','untitled','welcome','profile','company profile'];
+const stop=new Set('the a an and or of in on for to with your our you is at by from'.split(' '));
+const ctx=document.createElement('canvas').getContext('2d');
+function check(text,biz){
+  ctx.font='20px Arial';
+  const p=text.split('\n').filter(l=>l.trim()).map(l=>{const i=l.indexOf('|');return i<0?{t:l.trim(),d:''}:{t:l.slice(0,i).trim(),d:l.slice(i+1).trim()}});
+  const n=(k,v)=>p.filter(x=>x[k]&&norm(x[k])===norm(v)).length;
+  return p.map(x=>{const w=[];
+    if(!x.t)w.push('Missing title');
+    else{
+      if(vague.includes(norm(x.t)))w.push('Vague title: it does not say who or what the page is about');
+      if(n('t',x.t)>1)w.push('Duplicate title: another page in the list uses it');
+      const c={};(norm(x.t).match(/[\p{L}\p{N}]+/gu)||[]).forEach(q=>{if(!stop.has(q))c[q]=(c[q]||0)+1});
+      const rep=Object.keys(c).filter(q=>c[q]>2);if(rep.length)w.push('Repeated word: '+rep.join(', '));
+      const px=Math.round(ctx.measureText(x.t).width);if(px>580)w.push('May be cut off: about '+px+'px wide');
+      if(biz.trim()&&!norm(x.t).includes(norm(biz)))w.push('Business name not in the title. Fine on some pages, but expected on Home, About and Contact');
+    }
+    if(!x.d)w.push('No description');else if(n('d',x.d)>1)w.push('Duplicate description');
+    return{t:x.t,w}});
+}
+$('go').onclick=()=>{const o=$('out');o.textContent='';check($('t').value,$('b').value).forEach(r=>{const d=document.createElement('div');d.className='r';const h=document.createElement('b');h.textContent=r.t||'(no title)';d.append(h);const u=document.createElement('ul');(r.w.length?r.w:['No problems found by these checks']).forEach(m=>{const l=document.createElement('li');l.className=r.w.length?'w':'ok';l.textContent=m;u.append(l)});d.append(u);o.append(d)})};
+</script>
+</body></html>
